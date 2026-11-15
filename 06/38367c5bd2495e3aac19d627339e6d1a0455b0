@@ -1,0 +1,14 @@
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 175-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0638367c5bd2495e3aac19d627339e6d1a0455b0",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
