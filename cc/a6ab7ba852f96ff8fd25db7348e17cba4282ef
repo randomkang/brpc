@@ -1,0 +1,24 @@
+src/brpc/checksum.cpp
+  h_a063f919c85e3f 77-80,82,85-86,90,99
+test/brpc_checksum_unittest.cpp
+  h_a063f919c85e3f 47,73,87,105,123
+src/brpc/policy/crc32c_checksum.cpp
+  h_a063f919c85e3f 105-109,112-115
+src/brpc/checksum.h
+  h_a063f919c85e3f 45-55,58,75-81,83-84
+src/brpc/policy/crc32c_checksum.h
+  h_a063f919c85e3f 28-33
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 176-178,180-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cca6ab7ba852f96ff8fd25db7348e17cba4282ef",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
