@@ -1169,10 +1169,7 @@ int RdmaEndpoint::DoPostRecvGDR(void* block, size_t block_size, uint32_t lkey) {
     sge.lkey = lkey;
     wr.num_sge = 1;
     wr.sg_list = &sge;
-    //LOG(INFO) << "POST recv: addr=0x" << std::hex << sge.addr
-    //      << std::dec  << " length=0x" << sge.length
-    //      << " lkey=0x" << sge.lkey;
-    //LOG(INFO) << block << " " << _device_allocator->get_lkey();
+
     ibv_recv_wr* bad = NULL;
     int err = ibv_post_recv(_resource->qp, &wr, &bad);
     if (err != 0) {
