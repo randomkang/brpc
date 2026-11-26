@@ -1,0 +1,56 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 31-54,60-61,63
+docs/en/gdr.md
+  h_a063f919c85e3f 31-63,69,71
+example/rdma_performance/client.cpp
+  h_a063f919c85e3f 108-117,131-132,134-136,138-139,207-218,238-242,290-294
+example/rdma_performance/server.cpp
+  h_a063f919c85e3f 74-82,87-92,99-101
+src/brpc/controller.cpp
+  h_a063f919c85e3f 437-440
+src/brpc/controller.h
+  h_a063f919c85e3f 52-54,507-526,1018-1023
+src/brpc/device_attachment.cpp
+  h_a063f919c85e3f 1-106
+src/brpc/device_attachment.h
+  h_a063f919c85e3f 1-166
+src/brpc/policy/baidu_rpc_meta.proto
+  h_a063f919c85e3f 40-46
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 414-461,669-682,685-687,695-699,829,832-835,838-839,918-921,925-930,1054-1066,1135-1144,1147-1150,1152-1157,1241,1326-1358
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 63-93
+src/brpc/policy/baidu_rpc_protocol_gpu.cpp
+  h_a063f919c85e3f 55-56,93,163-171,179-212,216-227,232,234-248,252-273,276-279,281-292,294-298,300-301,303,306-315,317-323,326-360
+src/brpc/policy/crc32c_checksum.cpp
+  h_a063f919c85e3f 35-38,40,52,54,56,62,65,72,83
+src/brpc/policy/most_common_message.h
+  h_a063f919c85e3f 22-24,28-31,42-44,46-53,64-66
+src/brpc/rdma_transport.h
+  h_a063f919c85e3f 54-57
+src/brpc/socket.cpp
+  h_a063f919c85e3f 307-310
+src/brpc/socket.h
+  h_a063f919c85e3f 644-649
+src/brpc/transport.h
+  h_a063f919c85e3f 54-59
+src/butil/iobuf.cpp
+  h_a063f919c85e3f 1609-1653
+src/butil/iobuf.h
+  h_a063f919c85e3f 151-160,167-181,299,303-304
+test/CMakeLists.txt
+  h_a063f919c85e3f 102
+test/butil_iobuf_gpu_ranges_unittest.cpp
+  h_a063f919c85e3f 1-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "17739893004ee4a2e936c6eea1772064900455d2",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
