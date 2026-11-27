@@ -28,6 +28,9 @@
 #include "butil/atomicops.h"
 #include "butil/iobuf.h"
 #include "butil/macros.h"
+#if BRPC_WITH_GDR
+#include "butil/gpu/gpu_buf.h"                    // butil::GpuBuf
+#endif  // BRPC_WITH_GDR
 #include "butil/containers/mpsc_queue.h"
 #include "butil/containers/optional.h"
 #include "brpc/socket.h"
@@ -120,13 +123,31 @@ public:
     static void GlobalRelease();
 
     bool use_gdr() const { return _use_gdr; }
+#if BRPC_WITH_GDR
+    // Device bytes received but not cut off yet (the GpuBuf counterpart of
+    // the input stream's read_buf()). The parser (ParseRpcMessageGpu)
+    // consumes header/meta/body from it via D2H copies and hands the
+    // remainder to the device attachment. Never populated on non-GDR
+    // endpoints.
+    butil::GpuBuf& gpu_read_buf() { return _input_processor.gpu_read_buf(); }
+#endif  // BRPC_WITH_GDR
 
     // Reset the endpoint (for next use)
     void Reset();
 
     // Cut data from the given IOBuf list and use RDMA to send
     // Return bytes cut if success, -1 if failed and errno set
-    ssize_t CutFromIOBufList(butil::IOBuf** data, size_t ndata);
+    // `gpu' (#if BRPC_WITH_GDR, may be null): when non-null it is parallel
+    // to `data' and carries the device bytes (the device attachment) of each
+    // message, sent right after the host bytes of the same message so the
+    // receiver sees the frame boundaries intact. Null (or all-empty entries)
+    // degenerates to the plain host-only path; the extra branches compile
+    // out at runtime via the null checks.
+    ssize_t CutFromIOBufList(butil::IOBuf** data, size_t ndata
+#if BRPC_WITH_GDR
+                             , butil::GpuBuf** gpu = nullptr
+#endif  // BRPC_WITH_GDR
+                             );
 
     // Whether the endpoint can send more data
     bool IsWritable() const;
@@ -358,9 +379,24 @@ private:
 
     // Act as sendbuf and recvbuf, but requires no memcpy
     std::vector<butil::IOBuf> _sbuf;
+#if BRPC_WITH_GDR
+    // GDR send path: device bytes of in-flight WQEs, parallel to `_sbuf'
+    // (same size, same rotation via _sq_current/_sq_sent). Device blocks
+    // cut out of the caller's GpuBufs are held here so they stay alive
+    // until the send completion (which clears the slot, releasing the
+    // caller-registered ranges) exactly like host blocks in `_sbuf'.
+    std::vector<butil::GpuBuf> _gdr_sbuf;
+#endif  // BRPC_WITH_GDR
     std::vector<butil::IOBuf> _rbuf;
     // Data address of _rbuf
     std::vector<void*> _rbuf_data;
+#if BRPC_WITH_GDR
+    // GDR receive buffers: one GpuBuf per RQ slot, holding the posted GPU
+    // pool block (with its lkey) directly. On the GDR path PostRecv appends
+    // the fresh pool block here instead of into _rbuf (IOBuf), so device
+    // bytes never enter IOBuf. Non-GDR slots are empty.
+    std::vector<butil::GpuBuf> _gdr_rbuf;
+#endif  // BRPC_WITH_GDR
     // Remote block size for receiving
     uint32_t _remote_recv_block_size;
 

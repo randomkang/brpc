@@ -193,8 +193,14 @@ void RdmaEndpoint::Reset() {
     _recv_cq_events = 0;
     _cq_sid = INVALID_SOCKET_ID;
     _sbuf.clear();
+#if BRPC_WITH_GDR
+    _gdr_sbuf.clear();
+#endif  // BRPC_WITH_GDR
     _rbuf.clear();
     _rbuf_data.clear();
+#if BRPC_WITH_GDR
+    _gdr_rbuf.clear();
+#endif  // BRPC_WITH_GDR
     _input_processor.Reset();
     _remote_recv_block_size = 0;
     _accumulated_ack = 0;
@@ -867,7 +873,16 @@ bool ShouldPostInline(bool in_pool, size_t len, uint32_t max_inline_data) {
 }
 
 // Note this function is coupled with the implementation of IOBuf
-ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata) {
+// `gpu' (GDR builds only) may be null: null (or all-empty entries) is the
+// plain host-only path; non-null entries carry the device bytes of the
+// corresponding message, appended into the sge list right after the host
+// bytes of the same message (frame boundaries must stay intact for the
+// receiver's per-message splitting).
+ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
+#if BRPC_WITH_GDR
+                                       , butil::GpuBuf** gpu
+#endif  // BRPC_WITH_GDR
+                                       ) {
     if (BAIDU_UNLIKELY(g_skip_rdma_init)) {
         // Just for UT
         errno = EAGAIN;
@@ -876,6 +891,20 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata) {
 
     CHECK(from != nullptr);
     CHECK(ndata > 0);
+#if BRPC_WITH_GDR
+    if (gpu != nullptr && !_use_gdr) {
+        for (size_t i = 0; i < ndata; ++i) {
+            if (gpu[i] != nullptr && !gpu[i]->empty()) {
+                // Device bytes require a negotiated GDR connection.
+                errno = ENOSYS;
+                return -1;
+            }
+        }
+        // No device bytes at all; fall through to the host-only path.
+        gpu = nullptr;
+    }
+    butil::GpuBuf* const* gdata_list = gpu;
+#endif  // BRPC_WITH_GDR
 
     size_t total_len = 0;
     size_t current = 0;
@@ -904,10 +933,82 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata) {
         wr.opcode = IBV_WR_SEND_WITH_IMM;
 
         RdmaIOBuf* data = (RdmaIOBuf*)from[current];
+#if BRPC_WITH_GDR
+        butil::GpuBuf* gdata = (gdata_list != nullptr) ? gdata_list[current]
+                                                       : nullptr;
+#endif  // BRPC_WITH_GDR
         size_t sge_index = 0;
         bool in_pool = true;
         while (sge_index < (uint32_t)max_sge &&
                 this_len < _remote_recv_block_size) {
+#if BRPC_WITH_GDR
+            if (data->empty() && (gdata == nullptr || gdata->empty())) {
+                // The current message is fully consumed, find the next one.
+                ++current;
+                if (current == ndata) {
+                    break;
+                }
+                data = (RdmaIOBuf*)from[current];
+                gdata = (gdata_list != nullptr) ? gdata_list[current]
+                                                : nullptr;
+                continue;
+            }
+            // Host bytes first: the host part of the message (header/meta/
+            // body/host attachment) precedes the device part.
+            if (!data->empty()) {
+                ssize_t len = data->cut_into_sglist_and_iobuf(
+                    sglist, &sge_index, to, max_sge,
+                    _remote_recv_block_size - this_len, &in_pool);
+                if (len < 0) {
+                    return -1;
+                }
+                CHECK(len > 0);
+                this_len += len;
+                total_len += len;
+                continue;
+            }
+            // Device part: append GpuBuf blocks with their lkey until the
+            // message slice is full or the sge list is exhausted.
+            {
+                size_t remaining = _remote_recv_block_size - this_len;
+                butil::GpuBuf* gpu_to = &_gdr_sbuf[_sq_current];
+                while (remaining > 0 && sge_index < (uint32_t)max_sge &&
+                       gdata != nullptr && !gdata->empty()) {
+                    // Copy the block fields first: cutn below may erase the
+                    // front block from the vector, invalidating a reference
+                    // to it (`b_data' would dangle when the block is taken
+                    // whole).
+                    const char* b_data = gdata->blocks().front().data;
+                    const size_t b_len = gdata->blocks().front().length;
+                    const uint32_t b_lkey = gdata->blocks().front().lkey;
+                    const size_t take = std::min(b_len, remaining);
+                    sglist[sge_index].addr = (uint64_t)b_data;
+                    sglist[sge_index].length = (uint32_t)take;
+                    sglist[sge_index].lkey = b_lkey;
+                    ++sge_index;
+                    // Move the cut block (with the shared allocation) into
+                    // the in-flight slot so it stays alive until send
+                    // completion.
+                    butil::GpuBuf cut;
+                    gdata->cutn(&cut, take);
+                    gpu_to->append_owned_slice(
+                            cut.blocks().empty() ? nullptr
+                                                 : cut.blocks().front().alloc,
+                            const_cast<char*>(b_data), take);
+                    this_len += take;
+                    total_len += take;
+                    remaining -= take;
+                }
+                // If the sge list is exhausted but the message has more
+                // device bytes, they go into the next WQE (next loop pass
+                // keeps `current' unchanged since `data' is empty but
+                // `gdata' is not).
+                if (sge_index >= (uint32_t)max_sge ||
+                    this_len >= _remote_recv_block_size) {
+                    break;
+                }
+            }
+#else
             if (data->empty()) {
                 // The current IOBuf is empty, find next one
                 ++current;
@@ -927,12 +1028,25 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata) {
             CHECK(len > 0);
             this_len += len;
             total_len += len;
+#endif  // BRPC_WITH_GDR
         }
         if (this_len == 0) {
+#if BRPC_WITH_GDR
+            // Empty messages (and trailing empty GpuBufs) are skipped without
+            // consuming a WQE; advance to the next message explicitly.
+#endif  // BRPC_WITH_GDR
             continue;
         }
 
         wr.num_sge = sge_index;
+#if BRPC_WITH_GDR
+        // Device memory must never be inlined: IBV_SEND_INLINE makes the
+        // CPU copy the payload into the WQE, which cannot read device
+        // addresses. `in_pool' only reflects the host blocks here.
+        if (in_pool && gdata != nullptr && !gdata->empty()) {
+            in_pool = false;
+        }
+#endif  // BRPC_WITH_GDR
         if (ShouldPostInline(in_pool, this_len, _resource->max_inline_data)) {
             wr.send_flags |= IBV_SEND_INLINE;
         }
@@ -1008,6 +1122,7 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata) {
     return total_len;
 }
 
+
 int RdmaEndpoint::SendAck(int num) {
     if (_new_rq_wrs.fetch_add(num, butil::memory_order_relaxed) > _remote_window_capacity / 2 &&
         _sq_imm_window_size > 0) {
@@ -1059,7 +1174,13 @@ ssize_t RdmaEndpoint::HandleCompletion(ibv_wc& wc) {
         // Update SQ window.
         uint16_t wnd_to_update = wc.wr_id;
         for (uint16_t i = 0; i < wnd_to_update; ++i) {
-            _sbuf[_sq_sent++].clear();
+            _sbuf[_sq_sent].clear();
+#if BRPC_WITH_GDR
+            // Releasing the device blocks returns caller-registered ranges
+            // (their deleters run) and pool blocks (returned to the pool).
+            _gdr_sbuf[_sq_sent].clear();
+#endif  // BRPC_WITH_GDR
+            ++_sq_sent;
             if (_sq_sent == _sq_size - RESERVED_WR_NUM) {
                 _sq_sent = 0;
             }
@@ -1080,6 +1201,18 @@ ssize_t RdmaEndpoint::HandleCompletion(ibv_wc& wc) {
         if (wc.byte_len > 0) {
 #if BRPC_WITH_GDR
             if (_use_gdr) {
+                // Received bytes stay in device memory, carried by the
+                // slot's GpuBuf. Cut the valid prefix (zero copy, blocks
+                // moved) into the input stream's gpu_read_buf (the GpuBuf
+                // counterpart of the non-GDR path cutting into
+                // read_buf()); the parse path (ParseRpcMessageGpu)
+                // consumes header/meta/body from it via D2H copies and
+                // hands the remainder to the device attachment. IOBuf is
+                // never involved.
+                _gdr_rbuf[_rq_received].cutn(
+                        &_input_processor.gpu_read_buf(), wc.byte_len);
+                // The repost below must take the zerocopy (fresh device
+                // block) path of PostRecv().
                 zerocopy = true;
             } else
 #endif // BRPC_WITH_GDR
@@ -1087,14 +1220,14 @@ ssize_t RdmaEndpoint::HandleCompletion(ibv_wc& wc) {
                 if (wc.byte_len < (uint32_t)FLAGS_rdma_zerocopy_min_size) {
                     zerocopy = false;
                 }
-            }
-            CHECK_NE(_state.load(butil::memory_order_relaxed), FALLBACK_TCP);
-            butil::IOPortal& read_buf = _input_processor.read_buf();
-            if (zerocopy) {
-                _rbuf[_rq_received].cutn(&read_buf, wc.byte_len);
-            } else {
-                // Copy data when the receive data is really small
-                read_buf.append(_rbuf_data[_rq_received], wc.byte_len);
+                CHECK_NE(_state.load(butil::memory_order_relaxed), FALLBACK_TCP);
+                butil::IOPortal& read_buf = _input_processor.read_buf();
+                if (zerocopy) {
+                    _rbuf[_rq_received].cutn(&read_buf, wc.byte_len);
+                } else {
+                    // Copy data when the receive data is really small
+                    read_buf.append(_rbuf_data[_rq_received], wc.byte_len);
+                }
             }
         } else {
 #if BRPC_WITH_GDR
@@ -1186,10 +1319,14 @@ int RdmaEndpoint::PostRecv(uint32_t num, bool zerocopy) {
         uint32_t lkey = 0;
 #endif  // if BRPC_WITH_GDR
         if (zerocopy) {
-            _rbuf[_rq_received].clear();
-
 #if BRPC_WITH_GDR
             if (_use_gdr) {
+                // On the GDR path the posted block is carried by a GpuBuf
+                // (never by IOBuf), keeping IOBuf's host-memory contract
+                // intact. The block stays owned by the GpuBuf slot between
+                // the post and the completion; the lkey travels on the
+                // GpuBuf block so no host-side region lookup is needed.
+                _gdr_rbuf[_rq_received].clear();
                 butil::gdr::BlockPoolAllocator* device_allocator = butil::gdr::BlockPoolAllocators::GetInstance()->get_gpu_allocator();
                 void* device_ptr = device_allocator->AllocateRaw(g_gdr_recv_block_size);
                 if (device_ptr == nullptr) {
@@ -1197,27 +1334,19 @@ int RdmaEndpoint::PostRecv(uint32_t num, bool zerocopy) {
                     PLOG(WARNING) << "Fail to allocate gpu rbuf";
                     return -1;
                 }
-                auto deleter = [device_allocator](void* data) { device_allocator->DeallocateRaw(data); };
                 lkey = device_allocator->get_lkey(device_ptr);
-                // Tag the block as GPU memory so that IOBuf::is_gpu_memory()
-                // works deterministically. The lkey is carried via `data_meta'
-                // so the recv path can locate the correct memory region key.
-                if (_rbuf[_rq_received].append_user_gpu_data_with_meta(
-                        device_ptr, g_gdr_recv_block_size, deleter, lkey) != 0) {
-                    // Failed to attach the GPU block to the IOBuf (e.g. the
-                    // IOBuf metadata block allocation failed). Release the
-                    // device block back to the pool and abort this post; the
-                    // caller will retry. Publishing _rbuf_data without a
-                    // successful append would leave the posted block ownerless
-                    // and silently drop the receive on completion.
-                    PLOG(WARNING) << "Fail to append gpu rbuf to IOBuf";
-                    device_allocator->DeallocateRaw(device_ptr);
-                    return -1;
-                }
+                // The GpuBuf slot owns the pool block between the post and
+                // the completion; the lkey travels on the GpuBuf block so
+                // no host-side region lookup is needed.
+                _gdr_rbuf[_rq_received].append_pool_slice(
+                        device_ptr, g_gdr_recv_block_size,
+                        (char*)device_ptr, g_gdr_recv_block_size, lkey);
+                _rbuf[_rq_received].clear();
                 _rbuf_data[_rq_received] = device_ptr;
             } else
 #endif  // if BRPC_WITH_GDR
             {
+                _rbuf[_rq_received].clear();
                 butil::IOBufAsZeroCopyOutputStream os(&_rbuf[_rq_received],
                         g_rdma_recv_block_size + IOBUF_BLOCK_HEADER_LEN);
                 int size = 0;
@@ -1233,6 +1362,8 @@ int RdmaEndpoint::PostRecv(uint32_t num, bool zerocopy) {
 #if BRPC_WITH_GDR
         if (_use_gdr) {
             if (DoPostRecvGDR(_rbuf_data[_rq_received], g_gdr_recv_block_size, lkey) < 0) {
+                // Returning the slot's GpuBuf releases the pool block.
+                _gdr_rbuf[_rq_received].clear();
                 _rbuf[_rq_received].clear();
                 return -1;
             }
@@ -1392,8 +1523,14 @@ int RdmaEndpoint::AllocateResources() {
     const int saved_errno = errno;
     DeallocateResources();
     _sbuf.clear();
+#if BRPC_WITH_GDR
+    _gdr_sbuf.clear();
+#endif  // BRPC_WITH_GDR
     _rbuf.clear();
     _rbuf_data.clear();
+#if BRPC_WITH_GDR
+    _gdr_rbuf.clear();
+#endif  // BRPC_WITH_GDR
     errno = saved_errno;
     return -1;
 }
@@ -1440,10 +1577,22 @@ int RdmaEndpoint::DoAllocateResources() {
     if (_sbuf.size() != _sq_size - RESERVED_WR_NUM) {
         return -1;
     }
+#if BRPC_WITH_GDR
+    _gdr_sbuf.resize(_sq_size - RESERVED_WR_NUM);
+    if (_gdr_sbuf.size() != _sq_size - RESERVED_WR_NUM) {
+        return -1;
+    }
+#endif  // BRPC_WITH_GDR
     _rbuf.resize(_rq_size);
     if (_rbuf.size() != _rq_size) {
         return -1;
     }
+#if BRPC_WITH_GDR
+    _gdr_rbuf.resize(_rq_size);
+    if (_gdr_rbuf.size() != _rq_size) {
+        return -1;
+    }
+#endif  // BRPC_WITH_GDR
     _rbuf_data.resize(_rq_size, nullptr);
     if (_rbuf_data.size() != _rq_size) {
         return -1;
