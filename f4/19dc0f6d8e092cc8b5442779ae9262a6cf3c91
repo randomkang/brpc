@@ -1,0 +1,48 @@
+BUILD.bazel
+  h_a063f919c85e3f 300
+Makefile
+  h_a063f919c85e3f 101
+example/rdma_performance/client.cpp
+  h_a063f919c85e3f 18,38,92,94-96,98,104,108,112-116,131,133,147-157,161,185-194,229-241,261-262,301-302,311-313,388
+example/rdma_performance/server.cpp
+  h_a063f919c85e3f 19,33,38,72,74-81,83-88,93-96,108,124-137,151-161,175
+src/brpc/controller.h
+  h_a063f919c85e3f 34-36,343-355,520-528,1019-1024
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 108-111,834,838-846,1053-1061
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 59-66
+src/brpc/policy/baidu_rpc_protocol_gpu.cpp
+  h_a063f919c85e3f 20-21,29,40-41,66-77,81-97,99-102,105-110,113-128,131-134,136-145,147,150-158,160,163,165-168
+src/brpc/policy/crc32c_checksum.cpp
+  h_a063f919c85e3f 32,35,40,42,47-48,50,52,58,74
+src/brpc/policy/most_common_message.h
+  h_a063f919c85e3f 24-26,39-43,54-56
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 197-203,1101-1112,1181-1264,1293-1297,1305-1306,1314,1330-1332,1492-1495
+src/brpc/rdma/rdma_endpoint.h
+  h_a063f919c85e3f 35-37,141-159,386-401
+src/brpc/rdma_transport.h
+  h_a063f919c85e3f 53-55
+src/brpc/socket.cpp
+  h_a063f919c85e3f 54-57,3024-3047
+src/brpc/socket.h
+  h_a063f919c85e3f 733-743
+src/butil/CMakeLists.txt
+  h_a063f919c85e3f 160
+src/butil/gpu/gpu_buf.cpp
+  h_a063f919c85e3f 1-307
+src/butil/gpu/gpu_buf.h
+  h_a063f919c85e3f 1-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f419dc0f6d8e092cc8b5442779ae9262a6cf3c91",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
