@@ -1,0 +1,18 @@
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 977-978,987-990,1332-1343
+src/butil/gpu/gpu_buf.cpp
+  h_a063f919c85e3f 120-128
+src/butil/gpu/gpu_buf.h
+  h_a063f919c85e3f 66-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c862f2a2645685647aa63c8f3ecaca3ec86aa65",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
