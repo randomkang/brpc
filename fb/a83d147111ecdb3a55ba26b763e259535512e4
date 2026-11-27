@@ -1,0 +1,14 @@
+src/butil/gpu/gpu_block_pool.cpp
+  h_a063f919c85e3f 415-437,467,497
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fba83d147111ecdb3a55ba26b763e259535512e4",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
