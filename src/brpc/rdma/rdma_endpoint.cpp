@@ -974,10 +974,8 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
                 butil::GpuBuf* gpu_to = &_gdr_sbuf[_sq_current];
                 while (remaining > 0 && sge_index < (uint32_t)max_sge &&
                        gdata != nullptr && !gdata->empty()) {
-                    // Copy the block fields first: cutn below may erase the
-                    // front block from the vector, invalidating a reference
-                    // to it (`b_data' would dangle when the block is taken
-                    // whole).
+                    // Snapshot the front block fields before cutting: cutn
+                    // below moves (erases) the block from the source vector.
                     const char* b_data = gdata->blocks().front().data;
                     const size_t b_len = gdata->blocks().front().length;
                     const uint32_t b_lkey = gdata->blocks().front().lkey;
@@ -986,15 +984,10 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
                     sglist[sge_index].length = (uint32_t)take;
                     sglist[sge_index].lkey = b_lkey;
                     ++sge_index;
-                    // Move the cut block (with the shared allocation) into
-                    // the in-flight slot so it stays alive until send
-                    // completion.
-                    butil::GpuBuf cut;
-                    gdata->cutn(&cut, take);
-                    gpu_to->append_owned_slice(
-                            cut.blocks().empty() ? nullptr
-                                                 : cut.blocks().front().alloc,
-                            const_cast<char*>(b_data), take);
+                    // cutn moves the sliced blocks (with their shared
+                    // allocations and lkeys) straight into the in-flight
+                    // slot, which keeps them alive until send completion.
+                    gdata->cutn(gpu_to, take);
                     this_len += take;
                     total_len += take;
                     remaining -= take;
@@ -1336,11 +1329,18 @@ int RdmaEndpoint::PostRecv(uint32_t num, bool zerocopy) {
                 }
                 lkey = device_allocator->get_lkey(device_ptr);
                 // The GpuBuf slot owns the pool block between the post and
-                // the completion; the lkey travels on the GpuBuf block so
-                // no host-side region lookup is needed.
-                _gdr_rbuf[_rq_received].append_pool_slice(
-                        device_ptr, g_gdr_recv_block_size,
-                        (char*)device_ptr, g_gdr_recv_block_size, lkey);
+                // the completion (the deleter returns it to the pool); the
+                // lkey travels on the GpuBuf block (as its meta) so no
+                // host-side region lookup is needed.
+                if (_gdr_rbuf[_rq_received].append_user_gpu_data_with_meta(
+                            device_ptr, g_gdr_recv_block_size, lkey,
+                            [device_allocator](void* data) {
+                                device_allocator->DeallocateRaw(data);
+                            }) != 0) {
+                    LOG(ERROR) << "Fail to attach the gpu pool block to the rbuf";
+                    device_allocator->DeallocateRaw(device_ptr);
+                    return -1;
+                }
                 _rbuf[_rq_received].clear();
                 _rbuf_data[_rq_received] = device_ptr;
             } else
