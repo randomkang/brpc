@@ -1,0 +1,14 @@
+src/brpc/input_messenger_processor.cpp
+  h_a063f919c85e3f 74-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0bd07a93d5f35de6e3c88447758123e6614b0fbf",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
