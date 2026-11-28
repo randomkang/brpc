@@ -1,0 +1,28 @@
+src/brpc/input_messenger_processor.cpp
+  h_a063f919c85e3f 25-27,68-78,206,216,234
+src/brpc/input_messenger_processor.h
+  h_a063f919c85e3f 121-133
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 61-66
+src/brpc/policy/baidu_rpc_protocol_gpu.cpp
+  h_a063f919c85e3f 81,90-92,95
+src/brpc/rdma/rdma_endpoint.h
+  h_a063f919c85e3f 128-131
+src/brpc/rdma_transport.h
+  h_a063f919c85e3f 63-69
+src/brpc/socket.cpp
+  h_a063f919c85e3f 70-78,80-82,1765
+src/brpc/socket.h
+  h_a063f919c85e3f 475-481
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "96f0ca45bc8fc8f63688d886257f7e93e719f26a",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
