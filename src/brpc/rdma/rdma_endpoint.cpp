@@ -968,38 +968,25 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
                 continue;
             }
             // Device part: append GpuBuf blocks with their lkey until the
-            // message slice is full or the sge list is exhausted.
-            {
-                size_t remaining = _remote_recv_block_size - this_len;
-                butil::GpuBuf* gpu_to = &_gdr_sbuf[_sq_current];
-                while (remaining > 0 && sge_index < (uint32_t)max_sge &&
-                       gdata != nullptr && !gdata->empty()) {
-                    // Snapshot the front block fields before cutting: cutn
-                    // below moves (erases) the block from the source vector.
-                    const char* b_data = gdata->blocks().front().data;
-                    const size_t b_len = gdata->blocks().front().length;
-                    const uint32_t b_lkey = gdata->blocks().front().lkey;
-                    const size_t take = std::min(b_len, remaining);
-                    sglist[sge_index].addr = (uint64_t)b_data;
-                    sglist[sge_index].length = (uint32_t)take;
-                    sglist[sge_index].lkey = b_lkey;
-                    ++sge_index;
-                    // cutn moves the sliced blocks (with their shared
-                    // allocations and lkeys) straight into the in-flight
-                    // slot, which keeps them alive until send completion.
-                    gdata->cutn(gpu_to, take);
-                    this_len += take;
-                    total_len += take;
-                    remaining -= take;
+            // message slice is full or the sge list is exhausted. `gdata' is
+            // non-null and non-empty here (the guard above skipped the
+            // message otherwise).
+            if (gdata != nullptr && !gdata->empty()) {
+                const size_t remaining = _remote_recv_block_size - this_len;
+                size_t len = gdata->cut_into_sglist_and_gpubuf(
+                    sglist, &sge_index, &_gdr_sbuf[_sq_current], max_sge,
+                    remaining, &in_pool);
+                if (len > 0) {
+                    this_len += len;
+                    total_len += len;
                 }
-                // If the sge list is exhausted but the message has more
-                // device bytes, they go into the next WQE (next loop pass
-                // keeps `current' unchanged since `data' is empty but
-                // `gdata' is not).
-                if (sge_index >= (uint32_t)max_sge ||
-                    this_len >= _remote_recv_block_size) {
-                    break;
-                }
+            }
+            // If the sge list is exhausted but the message has more device
+            // bytes, they go into the next WQE (next loop pass keeps
+            // `current' unchanged since `data' is empty but `gdata' is not).
+            if (sge_index >= (uint32_t)max_sge ||
+                this_len >= _remote_recv_block_size) {
+                break;
             }
 #else
             if (data->empty()) {
