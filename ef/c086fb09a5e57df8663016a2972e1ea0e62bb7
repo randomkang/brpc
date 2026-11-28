@@ -1,0 +1,20 @@
+test/BUILD.bazel
+  h_a063f919c85e3f 53
+test/CMakeLists.txt
+  h_a063f919c85e3f 123
+test/Makefile
+  h_a063f919c85e3f 73
+test/gpu_buf_unittest.cc
+  h_a063f919c85e3f 1-385
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "efc086fb09a5e57df8663016a2972e1ea0e62bb7",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
