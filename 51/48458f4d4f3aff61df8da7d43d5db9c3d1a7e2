@@ -1,0 +1,14 @@
+example/rdma_performance/client.cpp
+  h_a063f919c85e3f 24-25,59-63,76-79,131,204-219,251-275,342-346,373-431,458-472,500-502,537-542,574-581
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5148458f4d4f3aff61df8da7d43d5db9c3d1a7e2",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
