@@ -1,0 +1,30 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 45-46,78,120
+docs/en/gdr.md
+  h_a063f919c85e3f 42-43,77-78,105
+example/rdma_performance/client.cpp
+  h_a063f919c85e3f 384-386
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 373-381,926-930,935-937,939,952-953,1160-1164,1169-1171,1173
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 78-88
+src/brpc/policy/baidu_rpc_protocol_gpu.cpp
+  h_a063f919c85e3f 201-203,267-268,302,323,354-358,433,437-446,454-458
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 971-981,984-990
+src/butil/gpu/gpu_buf.cpp
+  h_a063f919c85e3f 22-24,171-201
+src/butil/gpu/gpu_buf.h
+  h_a063f919c85e3f 36-39,109-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "21784cf028d4fb2fe7c1d5810bf2aa08b8c02fff",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
