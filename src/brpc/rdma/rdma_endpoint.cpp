@@ -873,14 +873,14 @@ bool ShouldPostInline(bool in_pool, size_t len, uint32_t max_inline_data) {
 }
 
 // Note this function is coupled with the implementation of IOBuf
-// `gpu' (GDR builds only) may be null: null (or all-empty entries) is the
+// `gfrom' (GDR builds only) may be null: null (or all-empty entries) is the
 // plain host-only path; non-null entries carry the device bytes of the
 // corresponding message, appended into the sge list right after the host
 // bytes of the same message (frame boundaries must stay intact for the
 // receiver's per-message splitting).
 ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
 #if BRPC_WITH_GDR
-                                       , butil::GpuBuf** gpu
+                                       , butil::GpuBuf** gfrom
 #endif  // BRPC_WITH_GDR
                                        ) {
     if (BAIDU_UNLIKELY(g_skip_rdma_init)) {
@@ -892,18 +892,18 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
     CHECK(from != nullptr);
     CHECK(ndata > 0);
 #if BRPC_WITH_GDR
-    if (gpu != nullptr && !_use_gdr) {
+    if (gfrom != nullptr && !_use_gdr) {
         for (size_t i = 0; i < ndata; ++i) {
-            if (gpu[i] != nullptr && !gpu[i]->empty()) {
+            if (gfrom[i] != nullptr && !gfrom[i]->empty()) {
                 // Device bytes require a negotiated GDR connection.
                 errno = ENOSYS;
                 return -1;
             }
         }
         // No device bytes at all; fall through to the host-only path.
-        gpu = nullptr;
+        gfrom = nullptr;
     }
-    butil::GpuBuf* const* gdata_list = gpu;
+    butil::GpuBuf* const* gdata_list = gfrom;
 #endif  // BRPC_WITH_GDR
 
     size_t total_len = 0;
@@ -942,15 +942,24 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
         while (sge_index < (uint32_t)max_sge &&
                 this_len < _remote_recv_block_size) {
 #if BRPC_WITH_GDR
-            if (data->empty() && (gdata == nullptr || gdata->empty())) {
-                // The current message is fully consumed, find the next one.
+            // The message is fully consumed when both its host part and its
+            // device part are exhausted.
+            const bool msg_consumed = data->empty() &&
+                    (gdata == nullptr || gdata->empty());
+#else
+            const bool msg_consumed = data->empty();
+#endif  // BRPC_WITH_GDR
+            if (msg_consumed) {
+                // The current message is fully consumed; find the next one.
                 ++current;
                 if (current == ndata) {
                     break;
                 }
                 data = (RdmaIOBuf*)from[current];
+#if BRPC_WITH_GDR
                 gdata = (gdata_list != nullptr) ? gdata_list[current]
                                                 : nullptr;
+#endif  // BRPC_WITH_GDR
                 continue;
             }
             // Host bytes first: the host part of the message (header/meta/
@@ -967,54 +976,26 @@ ssize_t RdmaEndpoint::CutFromIOBufList(butil::IOBuf** from, size_t ndata
                 total_len += len;
                 continue;
             }
+#if BRPC_WITH_GDR
             // Device part: append GpuBuf blocks with their lkey until the
             // message slice is full or the sge list is exhausted. `gdata' is
-            // non-null and non-empty here (the guard above skipped the
-            // message otherwise).
-            if (gdata != nullptr && !gdata->empty()) {
-                const size_t remaining = _remote_recv_block_size - this_len;
-                size_t len = gdata->cut_into_sglist_and_gpubuf(
-                    sglist, &sge_index, &_gdr_sbuf[_sq_current], max_sge,
-                    remaining, &in_pool);
-                if (len > 0) {
-                    this_len += len;
-                    total_len += len;
-                }
+            // non-null and non-empty here: the msg_consumed check above and
+            // the host check above skipped the message otherwise. If the sge
+            // list is exhausted or the remote block is full while the message
+            // has more device bytes, they go into the next WQE: the while
+            // condition re-checks both and the next pass keeps `current'
+            // unchanged since `data' is empty but `gdata' is not.
+            const size_t remaining = _remote_recv_block_size - this_len;
+            size_t len = gdata->cut_into_sglist_and_gpubuf(
+                sglist, &sge_index, &_gdr_sbuf[_sq_current], max_sge,
+                remaining, &in_pool);
+            if (len > 0) {
+                this_len += len;
+                total_len += len;
             }
-            // If the sge list is exhausted but the message has more device
-            // bytes, they go into the next WQE (next loop pass keeps
-            // `current' unchanged since `data' is empty but `gdata' is not).
-            if (sge_index >= (uint32_t)max_sge ||
-                this_len >= _remote_recv_block_size) {
-                break;
-            }
-#else
-            if (data->empty()) {
-                // The current IOBuf is empty, find next one
-                ++current;
-                if (current == ndata) {
-                    break;
-                }
-                data = (RdmaIOBuf*)from[current];
-                continue;
-            }
-
-            ssize_t len = data->cut_into_sglist_and_iobuf(
-                sglist, &sge_index, to, max_sge, _remote_recv_block_size - this_len,
-                &in_pool);
-            if (len < 0) {
-                return -1;
-            }
-            CHECK(len > 0);
-            this_len += len;
-            total_len += len;
 #endif  // BRPC_WITH_GDR
         }
         if (this_len == 0) {
-#if BRPC_WITH_GDR
-            // Empty messages (and trailing empty GpuBufs) are skipped without
-            // consuming a WQE; advance to the next message explicitly.
-#endif  // BRPC_WITH_GDR
             continue;
         }
 
