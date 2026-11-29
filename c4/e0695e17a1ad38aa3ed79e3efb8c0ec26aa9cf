@@ -1,0 +1,18 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 183-187
+docs/en/gdr.md
+  h_a063f919c85e3f 160-166
+src/brpc/controller.h
+  h_a063f919c85e3f 355-360,537-542
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c4e0695e17a1ad38aa3ed79e3efb8c0ec26aa9cf",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
