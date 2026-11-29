@@ -1,0 +1,24 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 106-107,110-111,114-116,129-132
+docs/en/gdr.md
+  h_a063f919c85e3f 1,13,16,23,26,29,33,38,40,86,100,102,104-110,112,160,171,175-176,178
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 317-322,326-329,353-363
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 39-48
+src/brpc/socket.cpp
+  h_a063f919c85e3f 1776-1784
+test/brpc_channel_unittest.cpp
+  h_a063f919c85e3f 2738-2783
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee1420d214c376165bf8316d781fb8db57b51e63",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
