@@ -1,0 +1,18 @@
+src/brpc/controller.h
+  h_a063f919c85e3f 347-352,354-355,365-366,547-548
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 936-937,946,948,957-958,979,996-999
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 852-858
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eb8da340502b5f9c8909150806b8e120f7cb87cf",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
