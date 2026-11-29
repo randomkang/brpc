@@ -1,0 +1,18 @@
+src/butil/gpu/gpu_block_pool.cpp
+  h_a063f919c85e3f 60-67,74,85,190-200,345-356,445-452,463-469,487-492,523-528
+src/butil/gpu/gpu_block_pool.h
+  h_a063f919c85e3f 43-102,149-151
+test/gpu_buf_unittest.cc
+  h_a063f919c85e3f 28-31,46-47,382-613
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dd9e6d953bf5b2efb91a5ed1eede6bfa40c9beea",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
