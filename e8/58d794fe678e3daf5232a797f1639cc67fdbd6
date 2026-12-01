@@ -1,0 +1,16 @@
+src/brpc/controller.h
+  h_a063f919c85e3f 347-352,354-355,365-366,547-548
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 852-858
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e858d794fe678e3daf5232a797f1639cc67fdbd6",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
