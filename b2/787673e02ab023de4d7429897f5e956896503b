@@ -1,0 +1,28 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 183-188
+docs/en/gdr.md
+  h_a063f919c85e3f 160-167
+src/brpc/rdma/rdma_connection.cpp
+  h_a063f919c85e3f 42-47
+src/brpc/rdma/rdma_connection.h
+  h_a063f919c85e3f 29-31,42-44,78-93
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 514-521,815-819,824-839,854
+src/brpc/rdma/rdma_endpoint.h
+  h_a063f919c85e3f 128-131
+src/brpc/rdma/rq_connection.cpp
+  h_a063f919c85e3f 24-26,60-62,260-265,300-315,317-346,388-390,395-399,401-402,408-410,414-426,428-445,452-459,586-594,613-644,646-656,659,711-731,735-738,740-782,785-800,982-989,994-999
+src/brpc/rdma/rq_connection.h
+  h_a063f919c85e3f 75-78,143-161,209-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b2787673e02ab023de4d7429897f5e956896503b",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
