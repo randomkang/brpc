@@ -1,0 +1,56 @@
+Makefile
+  h_a063f919c85e3f 101
+example/rdma_performance/client.cpp
+  h_a063f919c85e3f 109-112,195-199,206-223,290-294
+example/rdma_performance/server.cpp
+  h_a063f919c85e3f 73-86,89-92,97-100,103-113,115
+src/brpc/controller.cpp
+  h_a063f919c85e3f 1531-1546,1549
+src/brpc/controller.h
+  h_a063f919c85e3f 34-36,343-354,519-530,1022-1026
+src/brpc/input_messenger_processor.cpp
+  h_a063f919c85e3f 174-176
+src/brpc/input_messenger_processor.h
+  h_a063f919c85e3f 26-28,74-83,128-132
+src/brpc/policy/baidu_rpc_meta.proto
+  h_a063f919c85e3f 40-48
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 35,109-113,367-375,427-430,432,499-514,663,763-769,771,822,904-912,914-928,936-949,955-961,1153-1161,1164,1168-1181,1348,1353-1361,1376-1379,1381
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 59-60,74-81
+src/brpc/policy/baidu_rpc_protocol_gpu.cpp
+  h_a063f919c85e3f 28,45,83,92-101,104-105,123-124,158,166,177,192,203,206-244,248,250-256,261-307,325,327-347,350,357-362,365,367-375,378-380,383,391-392,408,410-428,430,434,437-478,480-481,483,485-492
+src/brpc/policy/most_common_message.h
+  h_a063f919c85e3f 24-26,39-44,55-57
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 84-85,86-87
+src/brpc/rdma/rdma_endpoint.h
+  h_a063f919c85e3f 30-32,106-113,121-131,293,298,303-304
+src/brpc/rdma_transport.cpp
+  h_a063f919c85e3f 140-155
+src/brpc/rdma_transport.h
+  h_a063f919c85e3f 45-54
+src/brpc/socket.cpp
+  h_a063f919c85e3f 54-57,69-88,338-348,543-548,569-573,1255-1262,1755-1802,2034-2039,2042-2047,2058-2065,2068-2078,2083-2089,3145-3148
+src/brpc/socket.h
+  h_a063f919c85e3f 29-31,467-487
+src/brpc/transport.h
+  h_a063f919c85e3f 22-24,52-65
+src/butil/CMakeLists.txt
+  h_a063f919c85e3f 160
+src/butil/gpu/gpu_buf.cpp
+  h_a063f919c85e3f 1-240
+src/butil/gpu/gpu_buf.h
+  h_a063f919c85e3f 1-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "558098247a480b44d6cda0e351f806ac1e1ae876",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
