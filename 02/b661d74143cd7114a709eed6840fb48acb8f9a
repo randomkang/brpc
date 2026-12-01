@@ -1,0 +1,14 @@
+test/BUILD.bazel
+  h_a063f919c85e3f 186-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "02b661d74143cd7114a709eed6840fb48acb8f9a",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
