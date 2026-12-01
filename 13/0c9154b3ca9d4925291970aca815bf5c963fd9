@@ -1,0 +1,20 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 195-219
+docs/en/gdr.md
+  h_a063f919c85e3f 180-200
+example/rdma_performance/run_client.sh
+  h_a063f919c85e3f 1-19
+example/rdma_performance/run_server.sh
+  h_a063f919c85e3f 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "130c9154b3ca9d4925291970aca815bf5c963fd9",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
