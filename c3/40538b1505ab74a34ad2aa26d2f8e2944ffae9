@@ -1,0 +1,24 @@
+example/rdma_performance/server.cpp
+  h_a063f919c85e3f 40-44,78-86,103-106
+src/brpc/controller.h
+  h_a063f919c85e3f 347-353
+src/brpc/policy/baidu_rpc_meta.proto
+  h_a063f919c85e3f 48-55
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 375-381,1356,1361-1362,1366-1372
+src/brpc/policy/baidu_rpc_protocol.h
+  h_a063f919c85e3f 75-81
+src/brpc/policy/baidu_rpc_protocol_gpu.cpp
+  h_a063f919c85e3f 444-448,459-468
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c340538b1505ab74a34ad2aa26d2f8e2944ffae9",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
