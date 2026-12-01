@@ -1,0 +1,19 @@
+src/butil/iobuf.cpp
+  s_f9a703fe3345a5::t_4a336c0d394790 777,782,784,786,789,1261
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "449ac79ecbbc14d9fe4ab6b0ca15d3a2d8dc5a16",
+  "prompts": {},
+  "sessions": {
+    "s_f9a703fe3345a5": {
+      "agent_id": {
+        "tool": "cowizard",
+        "id": "52e33f8f-8c24-464f-b6b9-a06d97341dff",
+        "model": "GLM_53"
+      },
+      "human_author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
