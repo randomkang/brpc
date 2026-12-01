@@ -1,0 +1,14 @@
+src/brpc/server.cpp
+  h_a063f919c85e3f 970-1002
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ce4dd8aa16c0c9883b0af92665a5f90bf79d20ed",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
