@@ -1,0 +1,20 @@
+BUILD.bazel
+  h_a063f919c85e3f 300
+example/rdma_performance/client.cpp
+  h_a063f919c85e3f 288-291
+src/brpc/policy/baidu_rpc_protocol.cpp
+  h_a063f919c85e3f 555-556
+src/brpc/socket.cpp
+  h_a063f919c85e3f 1788-1794
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "577dc2e213f0844d4a02114b46466ced7d9b6640",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
