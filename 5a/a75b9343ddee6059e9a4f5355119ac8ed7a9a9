@@ -1,0 +1,20 @@
+src/brpc/rdma_transport.h
+  h_a063f919c85e3f 69-76
+src/brpc/socket.cpp
+  h_a063f919c85e3f 73-79,84-88
+src/butil/gpu/gpu_block_pool.cpp
+  h_a063f919c85e3f 96,99,101,103-104,110-127,309-319,340-352
+src/butil/gpu/gpu_block_pool.h
+  h_a063f919c85e3f 217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5aa75b9343ddee6059e9a4f5355119ac8ed7a9a9",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
