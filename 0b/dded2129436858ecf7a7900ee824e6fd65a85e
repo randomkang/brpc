@@ -1,0 +1,16 @@
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 570-577,580,595
+test/brpc_rdma_unittest.cpp
+  h_a063f919c85e3f 131-133,225-228,4835,4842-4845
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0bdded2129436858ecf7a7900ee824e6fd65a85e",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
