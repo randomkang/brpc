@@ -1,0 +1,22 @@
+src/brpc/rdma/rdma_connection.cpp
+  h_a063f919c85e3f 52-68,70
+src/brpc/rdma/rdma_connection.h
+  h_a063f919c85e3f 115-126
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 67-68,90,98-101,513-515,519-522,584-604,739-753
+src/brpc/rdma/rq_connection.cpp
+  h_a063f919c85e3f 218-219
+src/brpc/rdma/srq_worker.cpp
+  h_a063f919c85e3f 1757-1760
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4fc3bd39a45f23d461a8a3d47255c602d74941e3",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
