@@ -1,0 +1,16 @@
+src/butil/gpu/gpu_buf.cpp
+  h_a063f919c85e3f 120-128
+src/butil/gpu/gpu_buf.h
+  h_a063f919c85e3f 66-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba097a81033d0a2e79bf2dd001d945f6c8bfca62",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
