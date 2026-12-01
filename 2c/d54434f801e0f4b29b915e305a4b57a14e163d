@@ -1,0 +1,14 @@
+src/brpc/rdma/rq_connection.cpp
+  h_a063f919c85e3f 218-225
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2cd54434f801e0f4b29b915e305a4b57a14e163d",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
