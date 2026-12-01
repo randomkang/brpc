@@ -1,0 +1,18 @@
+docs/cn/gdr.md
+  h_a063f919c85e3f 235-249
+docs/en/gdr.md
+  h_a063f919c85e3f 206-216
+src/brpc/rdma/rdma_endpoint.cpp
+  h_a063f919c85e3f 612-621
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "490ea66753a3be4e7c00d768871cc92ea37e174e",
+  "prompts": {},
+  "humans": {
+    "h_a063f919c85e3f": {
+      "author": "randomkang <550941794@qq.com>"
+    }
+  }
+}
